@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prometeon 21.1 Blindado</title>
+
+<script src="https://www.gstatic.com/firebasejs/12.11.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/12.11.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore-compat.js"></script>
+
+<style>
+body{font-family:Arial;background:#0b2fd6;color:#fff;margin:0;padding:20px}
+.card{background:#081630;padding:15px;border-radius:10px;margin-bottom:10px}
+input,select,button{padding:10px;margin:5px;width:100%}
+button{background:#4d8dff;color:#fff;border:none}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+<h2>Prometeon 21.1 (Blindado)</h2>
+<p id="status">Inicializando...</p>
+</div>
+
+<div class="card">
+<h3>Login</h3>
+<input id="email" placeholder="Email">
+<input id="senha" type="password" placeholder="Senha">
+<button onclick="login()">Entrar</button>
+<p id="msg"></p>
+</div>
+
+<div class="card">
+<h3>Teste sistema</h3>
+<button onclick="teste()">Testar sistema</button>
+<p id="saida"></p>
+</div>
+
+<script>
+
+window.onerror = function(msg, url, line){
+  alert("ERRO: "+msg+" LINHA: "+line);
+};
+
+let app, auth, db;
+
+function initFirebase(){
+  const config = JSON.parse(localStorage.getItem("firebase_config") || "{}");
+
+  if(!config.apiKey){
+    document.getElementById("status").innerText = "Configure o Firebase";
+    return;
+  }
+
+  app = firebase.initializeApp(config);
+  auth = firebase.auth();
+  db = firebase.firestore();
+
+  document.getElementById("status").innerText = "Firebase conectado";
+}
+
+function login(){
+  const email = document.getElementById("email").value;
+  const senha = document.getElementById("senha").value;
+
+  auth.signInWithEmailAndPassword(email, senha)
+  .then(()=> document.getElementById("msg").innerText="Logado")
+  .catch(e=> document.getElementById("msg").innerText=e.message);
+}
+
+function teste(){
+  db.collection("teste").add({
+    nome:"ok",
+    data:Date.now()
+  }).then(()=>{
+    document.getElementById("saida").innerText="Gravou no banco";
+  }).catch(e=>{
+    document.getElementById("saida").innerText=e.message;
+  });
+}
+
+document.addEventListener("DOMContentLoaded", ()=>{
+  initFirebase();
+});
+
+</script>
+
+</body>
+</html>
